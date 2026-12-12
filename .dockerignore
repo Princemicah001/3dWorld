@@ -6,3 +6,5 @@
 !riftbound-source.parts/*.bin
 !riftbound-fixes.parts/
 !riftbound-fixes.parts/*.b64
+!src/
+!src/world.js
