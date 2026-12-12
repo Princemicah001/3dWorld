@@ -1,4 +1,4 @@
-# Build the Vite game from the split source archive already committed to this repo.
+# Build RIFTBOUND from the original source archive and apply the latest game fixes.
 FROM node:22-alpine AS builder
 
 WORKDIR /app
@@ -6,16 +6,19 @@ WORKDIR /app
 RUN apk add --no-cache xz
 
 COPY riftbound-source.parts/ /tmp/riftbound-source.parts/
+COPY riftbound-fixes.parts/ /tmp/riftbound-fixes.parts/
 
 RUN set -eux; \
     cat /tmp/riftbound-source.parts/part-*.bin > /tmp/riftbound-source.tar.xz; \
     tar -xJf /tmp/riftbound-source.tar.xz -C /app; \
+    cat /tmp/riftbound-fixes.parts/part-*.b64 | base64 -d > /tmp/riftbound-fixes.tar.xz; \
+    tar -xJf /tmp/riftbound-fixes.tar.xz -C /app; \
     test -f /app/package.json; \
     npm install --no-audit --no-fund; \
     npm run build; \
     test -s /app/dist/index.html
 
-# Small production image: only the built game is shipped in the runtime layer.
+# Only the built game is shipped in the runtime layer.
 FROM nginx:alpine
 
 ENV PORT=10000
