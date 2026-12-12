@@ -1,0 +1,6 @@
+**
+!Dockerfile
+!nginx/
+!nginx/default.conf.template
+!riftbound-source.parts/
+!riftbound-source.parts/*.bin
