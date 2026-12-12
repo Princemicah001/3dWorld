@@ -11,6 +11,7 @@ RUN set -eux; \
   cat /tmp/riftbound-fixes.parts/part-*.b64 | base64 -d > /tmp/riftbound-fixes.tar.xz; \
   tar -xJf /tmp/riftbound-fixes.tar.xz -C /app; \
   mkdir -p /app/src; cp /tmp/riftbound-asset-update/world.js /app/src/world.js; \
+  sed -i '/this.createLighting();/d' /app/src/world.js; \
   sed -i "s#const WEAPON_ROOT = 'KayKit_Adventurers_2.0_FREE/Assets/gltf/';#const WEAPON_ROOT = 'KayKit_FantasyWeaponsBits_1.0_FREE/Assets/gltf/';#" /app/src/game.js; \
   sed -i "s/weapon: 'sword_1handed'/weapon: 'sword_A'/" /app/src/game.js; \
   sed -i "s/weapon: 'dagger'/weapon: 'dagger_A'/" /app/src/game.js; \
