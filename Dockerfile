@@ -3,6 +3,8 @@ FROM node:22-alpine AS builder
 
 WORKDIR /app
 
+RUN apk add --no-cache xz
+
 COPY riftbound-source.parts/ /tmp/riftbound-source.parts/
 
 RUN set -eux; \
