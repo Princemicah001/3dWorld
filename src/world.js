@@ -1,5 +1,31 @@
 import * as THREE from 'three';
 
+const HEXAGON = 'KayKit_Medieval_Hexagon_Pack_1.0_FREE/Assets/gltf/';
+const MEDIEVAL_BUILDINGS = [
+  'buildings/blue/building_castle_blue.gltf',
+  'buildings/blue/building_tavern_blue.gltf',
+  'buildings/blue/building_blacksmith_blue.gltf',
+  'buildings/blue/building_market_blue.gltf',
+  'buildings/blue/building_barracks_blue.gltf',
+  'buildings/blue/building_archeryrange_blue.gltf',
+  'buildings/blue/building_home_A_blue.gltf',
+  'buildings/blue/building_home_B_blue.gltf',
+  'buildings/blue/building_tower_A_blue.gltf',
+  'buildings/blue/building_windmill_blue.gltf',
+  'buildings/blue/building_well_blue.gltf',
+  'buildings/neutral/wall_straight.gltf',
+  'buildings/neutral/fence_stone_straight_gate.gltf',
+];
+const MEDIEVAL_PROPS = [
+  'decoration/props/barrel.gltf',
+  'decoration/props/crate_A_big.gltf',
+  'decoration/props/crate_A_small.gltf',
+  'decoration/props/sack.gltf',
+  'decoration/props/weaponrack.gltf',
+  'decoration/props/flag_green.gltf',
+  'decoration/props/tent.gltf',
+  'decoration/props/wheelbarrow.gltf',
+];
 const FOREST = 'KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/';
 const TREE_PATHS = [
   'Tree_1_A_Color1.gltf', 'Tree_2_A_Color1.gltf', 'Tree_3_B_Color1.gltf',
@@ -76,6 +102,7 @@ export class WorldBuilder {
     this.scene.add(this.finalRift);
     this.createLighting();
     await this.populateForest();
+    await this.populateMedieval();
     return this;
   }
 
@@ -379,6 +406,73 @@ export class WorldBuilder {
       if (inClearing(x, z) || nearRoad(x, z)) continue;
       place(rocks[Math.floor(rng() * rocks.length)], x, z, 0.8 + rng() * 1.9, rng() * Math.PI * 2);
     }
+  }
+
+  async populateMedieval() {
+    const paths = [...MEDIEVAL_BUILDINGS, ...MEDIEVAL_PROPS];
+    const entries = await Promise.all(paths.map(async (path) => {
+      try {
+        return [path, await this.assets.model(`${HEXAGON}${path}`)];
+      } catch (error) {
+        console.warn(`Medieval asset unavailable: ${path}`, error);
+        return [path, null];
+      }
+    }));
+    const models = new Map(entries);
+    const place = (path, x, z, height, yaw = 0) => {
+      const template = models.get(path);
+      if (!template) return;
+      const model = template.clone(true);
+      fitStaticModel(model, height);
+      model.position.x += x;
+      model.position.z += z;
+      model.rotation.y = yaw;
+      this.scene.add(model);
+      return model;
+    };
+
+    // Central frontier settlement: distinct functions, sensible spacing and open streets.
+    const buildings = [
+      ['buildings/blue/building_castle_blue.gltf', -2, -40, 17, 0],
+      ['buildings/blue/building_tavern_blue.gltf', -30, -17, 11, Math.PI / 2],
+      ['buildings/blue/building_blacksmith_blue.gltf', 30, -17, 10, -Math.PI / 2],
+      ['buildings/blue/building_market_blue.gltf', -31, 16, 10, Math.PI / 2],
+      ['buildings/blue/building_barracks_blue.gltf', 31, 16, 12, -Math.PI / 2],
+      ['buildings/blue/building_archeryrange_blue.gltf', -25, 39, 10, Math.PI],
+      ['buildings/blue/building_home_A_blue.gltf', 23, 39, 8, 0],
+      ['buildings/blue/building_home_B_blue.gltf', 38, 38, 8, 0],
+      ['buildings/blue/building_tower_A_blue.gltf', -44, -4, 14, 0],
+      ['buildings/blue/building_windmill_blue.gltf', 45, -42, 13, 0],
+      ['buildings/blue/building_well_blue.gltf', 0, -24, 2.4, 0],
+    ];
+    for (const [path, x, z, height, yaw] of buildings) {
+      place(path, x, z, height, yaw);
+      this.colliders.push({ x, z, radius: path.includes('castle') ? 6.8 : 4.1 });
+    }
+
+    const wall = 'buildings/neutral/wall_straight.gltf';
+    const gate = 'buildings/neutral/fence_stone_straight_gate.gltf';
+    for (let i = 0; i < 7; i++) {
+      if (i !== 3) place(wall, -27 + i * 9, -49, 3.1, 0);
+    }
+    place(gate, 0, -49, 5.2, 0);
+    for (let i = 0; i < 6; i++) {
+      const z = -38 + i * 10;
+      place(wall, -49, z, 3, Math.PI / 2);
+      place(wall, 49, z, 3, Math.PI / 2);
+    }
+
+    const props = [
+      ['decoration/props/barrel.gltf', -24, -13, 1.1],
+      ['decoration/props/crate_A_big.gltf', -27, -12, 1.4],
+      ['decoration/props/crate_A_small.gltf', -25, -10, 0.9],
+      ['decoration/props/sack.gltf', -31, -15, 0.9],
+      ['decoration/props/weaponrack.gltf', 27, -12, 2],
+      ['decoration/props/wheelbarrow.gltf', 33, -12, 1.1],
+      ['decoration/props/tent.gltf', 39, 27, 4.3],
+      ['decoration/props/flag_green.gltf', -3, -30, 4.2],
+    ];
+    for (const [path, x, z, height] of props) place(path, x, z, height, 0);
   }
 
   resolveCollision(position, radius = 0.55) {
