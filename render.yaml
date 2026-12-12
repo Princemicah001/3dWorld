@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: riftbound-last-sentinel
+    runtime: static
+    buildCommand: cat riftbound-source.parts/part-*.bin > /tmp/riftbound-source.tar.xz && tar -xJf /tmp/riftbound-source.tar.xz -C . && npm install --no-audit --no-fund && npm run build
+    staticPublishPath: ./dist
+    envVars:
+      - key: NODE_VERSION
+        value: 22.16.0
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
